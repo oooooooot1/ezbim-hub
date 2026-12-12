@@ -5,8 +5,9 @@
  * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  * Put the web app URL in config.js (window.EZ_API).
  */
-var COLS = ['tasks', 'offices', 'plan', 'gate', 'surveys', 'cfg'];
-var EV_TYPES = ['open', 'start', 'step', 'answer', 'leave', 'back'];
+var COLS = ['tasks', 'offices', 'plan', 'gate', 'surveys', 'cfg', 'waitlist'];
+var EV_TYPES = ['open', 'start', 'step', 'answer', 'leave', 'back', 'wvisit'];
+var SEGS = ['office', 'engineer', 'owner', 'contractor'];
 var TEAM_TYPES = ['sent', 'call', 'email', 'wa', 'note'];
 var MAX_EVENTS = 5000;
 
@@ -64,6 +65,7 @@ function sheet_(name, header) {
 }
 function docsSheet_() { return sheet_('docs', ['col', 'id', 'json']); }
 function evSheet_() { return sheet_('events', ['time', 'type', 'office', 'session', 'step', 'value', 'ip', 'city', 'country', 'device', 'json']); }
+function waitSheet_() { return sheet_('قائمة الانتظار', ['التاريخ', 'الاسم', 'الفئة', 'المكتب/الشركة', 'المنطقة', 'المدينة', 'الجوال', 'الإيميل', 'المصدر', 'الجهاز', 'IP']); }
 function respSheet_() { return sheet_('الردود', ['التاريخ', 'المكتب', 'الشراكة', 'هل تفيدك', 'المدة (ث)', 'الجهاز', 'المتصفح', 'المدينة', 'الدولة', 'IP']); }
 
 function loadDocs_() {
@@ -161,6 +163,28 @@ function route_(b) {
       respSheet_().appendRow([doc.date, doc.offName, answers.partner, answers.useful, Math.round(doc.dur / 1000), doc.ctx.device || '', doc.ctx.browser || '', doc.geo.city, doc.geo.country, doc.ip]);
       bump_();
       return { status: 200, ok: true };
+    });
+  }
+
+  if (p === 'join') {
+    var jsid = clip_(b.sid, 40).replace(/[^\w-]/g, '');
+    if (!jsid) return { status: 400, error: 'sid' };
+    if (!rateOk_('j:' + jsid, 5) || !rateOk_('join', 120)) return { status: 429, error: 'rate' };
+    var seg = clip_(b.seg, 20), name = clip_(b.name, 120).trim(), phone = clip_(b.phone, 30).trim(), email = clip_(b.email, 120).trim().toLowerCase();
+    if (SEGS.indexOf(seg) < 0 || name.length < 2 || (!phone && !email)) return { status: 400, error: 'missing' };
+    return withLock_(function () {
+      var d = loadDocs_(), pd = phone.replace(/[^\d]/g, '').slice(-9), id = 'w' + jsid.slice(0, 20), old = null;
+      for (var k in d.c.waitlist) {
+        var w = d.c.waitlist[k];
+        if ((pd && String(w.phone || '').replace(/[^\d]/g, '').slice(-9) === pd) || (email && w.email === email)) { id = k; old = w; break; }
+      }
+      var doc = { name: name, org: clip_(b.org, 160), seg: seg, region: clip_(b.region, 40), city: clip_(b.city, 60), phone: phone, email: email,
+        src: clip_(b.src, 40), ip: clip_(b.ip, 60), geo: cleanGeo_(b.geo), ctx: cleanCtx_(b.ctx), ua: clip_(b.ua, 300),
+        date: old ? old.date : today_(), at: old ? old.at : Date.now(), upd: Date.now(), st: old ? (+old.st || 0) : 0, note: old ? (old.note || '') : '' };
+      putDoc_('waitlist', id, doc, d.idx);
+      if (!old) waitSheet_().appendRow([doc.date, name, seg, doc.org, doc.region, doc.city, phone, email, doc.src, doc.ctx.device || '', doc.ip]);
+      bump_();
+      return { status: 200, ok: true, again: !!old };
     });
   }
 

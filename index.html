@@ -110,6 +110,33 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl{border-inline-start:2px solid var(--line);margin:6px 8px 0 0;padding-inline-start:14px}
 .tl .e{position:relative;padding:6px 0;font-size:14px}.tl .e::before{content:"";position:absolute;inset-inline-start:-21px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
 .tl .e small{color:var(--mut);display:block}
+/* mind map + waitlist */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px}
+.mm>h2{margin:0 0 4px}.mm>.note{margin:0 0 14px}
+.mmc{display:flex;justify-content:center;position:relative;padding-bottom:22px}
+.mmc .core{background:var(--navy);color:#fff;border-radius:16px;padding:12px 22px;text-align:center;font-weight:700;font-size:17px;box-shadow:0 8px 24px #0b1f3a33}
+.mmc .core small{display:block;font-weight:400;color:#b9c6da;font-size:12.5px}
+.mmc::after{content:"";position:absolute;bottom:0;left:50%;width:2px;height:22px;background:var(--line)}
+.mmb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative;padding-top:22px}
+.mmb::before{content:"";position:absolute;top:0;inset-inline:12.5%;height:2px;background:var(--line)}
+.br{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.br::before{content:"";position:absolute;top:-24px;left:50%;width:2px;height:22px;background:var(--line)}
+.br.cur{border-color:var(--blue);box-shadow:0 0 0 4px var(--soft)}.br.done{border-color:var(--green)}
+.br .bh{display:flex;align-items:center;gap:8px}.br .bn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--soft);color:var(--blue);flex:none}
+.br.done .bn{background:var(--green);color:#fff}.br.cur .bn{background:var(--blue);color:#fff}
+.br .bh b{font-size:15px;line-height:1.35}
+.br .bs{font-size:12px;color:var(--mut)}
+.br ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.br li{font-size:13px;background:var(--card);border-radius:8px;padding:5px 9px;border-inline-start:3px solid var(--line)}
+.br .mt{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;border-top:1px dashed var(--line);padding-top:8px}
+.br .mt b{font-variant-numeric:tabular-nums;text-align:end}
+.br .mt input{width:70px;min-height:30px;padding:2px 6px;font-size:13px;text-align:center}
+.br .gbar{margin:2px 0 0;height:6px}
+.mmphase{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;font-size:13.5px}.mmphase select{min-height:34px;font-size:13.5px}
+@media (max-width:900px){.mmb{grid-template-columns:repeat(2,minmax(0,1fr))}.mmb::before,.br::before{display:none}}
+@media (max-width:520px){.mmb{grid-template-columns:1fr}}
+.wsrc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wtbl td{font-size:13.5px}.wtbl select{min-height:34px;font-size:13px}
 /* messages */
 .mtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .mtop select{min-width:240px}
@@ -234,6 +261,7 @@ dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
   <button data-v="tasks">المهام</button>
   <button data-v="plan">خطة الإطلاق</button>
   <button data-v="strategy">خطة التسويق</button>
+  <button data-v="wait">قائمة الانتظار<span class="cnt" id="wCnt" hidden></span></button>
   <button data-v="msgs">الرسائل</button>
   <button data-v="offices">المكاتب<span class="cnt" id="fuCnt" hidden></span></button>
   <button data-v="survey">تحليل الاستبيان</button>
@@ -251,6 +279,7 @@ dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
   </section>
   <section id="v-plan" hidden></section>
   <section id="v-strategy" hidden></section>
+  <section id="v-wait" hidden></section>
   <section id="v-msgs" hidden></section>
   <section id="v-offices" hidden>
     <div class="ostats" id="ostats"></div>
@@ -297,7 +326,7 @@ const waNum=v=>{let d=String(v||'').replace(/[^0-9]/g,'');if(!d)return'';if(d.st
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 
 /* ---------- data layer ---------- */
-const S={tasks:{},offices:{},plan:{},gate:{},surveys:{},cfg:{}};let EV=[],REV=0,view='today';
+const S={tasks:{},offices:{},plan:{},gate:{},surveys:{},cfg:{},waitlist:{}};let EV=[],WV=[],REV=0,view='today';
 let TOKEN='';try{TOKEN=localStorage.getItem('ezTok')||''}catch(e){}
 const DEMO=window.EZ_DEMO||null;
 const GAS=window.EZ_API||'';
@@ -313,7 +342,7 @@ async function api(method,path,body){
   if(!r.ok)throw new Error('http'+r.status);
   return r.json()}
 function setLive(ok,t){$('#live').classList.toggle('off',!ok);$('#liveT').textContent=t}
-async function load(){try{const d=await api('GET','data?rev='+REV);if(!d.same){REV=d.rev;for(const k in S)S[k]=d.c[k]||{};EV=d.events||[];render()}setLive(true,'متصل · '+fmtT(Date.now()).split(' · ')[1])}catch(e){if(e.message!=='auth')setLive(false,'غير متصل')}}
+async function load(){try{const d=await api('GET','data?rev='+REV);if(!d.same){REV=d.rev;for(const k in S)S[k]=d.c[k]||{};EV=(d.events||[]).filter(e=>e.type!=='wvisit');WV=(d.events||[]).filter(e=>e.type==='wvisit');render()}setLive(true,'متصل · '+fmtT(Date.now()).split(' · ')[1])}catch(e){if(e.message!=='auth')setLive(false,'غير متصل')}}
 function save(col,id,data){S[col][id]=data;render();api('PUT','doc/'+col+'/'+encodeURIComponent(id),data).then(r=>{REV=r.rev}).catch(e=>{if(e.message!=='auth')toast('ما انحفظ التعديل. تأكد من الاتصال.')})}
 function del(col,id){delete S[col][id];render();api('DELETE','doc/'+col+'/'+encodeURIComponent(id)).then(r=>{REV=r.rev}).catch(()=>toast('ما انحذف. تأكد من الاتصال.'))}
 function logEv(off,type,val){const ev={ts:Date.now(),off,type,val:val||'',team:true};EV.push(ev);render();api('POST','log',{off,type,val}).then(r=>{REV=r.rev}).catch(()=>{})}
@@ -404,7 +433,7 @@ function vPlan(){
   const G=Object.entries(S.gate).sort((a,b)=>(+a[1].o||0)-(+b[1].o||0)),gd=G.filter(([,g])=>g.done).length;
   const TG={'الاستوديو':'tS','تسليم':'tD'};
   const item=([id,x])=>x.note?`<div class="pnote"><b>${esc(x.t)}</b>${esc(x.note)}</div>`:`<label class="ck ${x.done?'ok':''}"><input type="checkbox" data-pl="${esc(id)}" ${x.done?'checked':''}><span class="bd"><span class="tx">${esc(x.t)}</span>${x.tag?`<span class="tg ${TG[x.tag]||'tS'}">${esc(x.tag)}</span>`:''}</span></label>`;
-  $('#v-plan').innerHTML=(G.length?`<div class="panel gate"><h2>بوابة الأحد: ما نكلّم أي مكتب قبل ما تكتمل (${gd} / ${G.length})</h2><p>إذا ناقص شرط ليلة السبت، ينقال في القروب بالاسم والسبب، مو يوم الأحد.</p><div class="gbar"><i style="width:${gd/G.length*100}%"></i></div><div class="gl">${G.map(([id,g])=>`<label class="ck ${g.done?'ok':''}"><input type="checkbox" data-gate="${esc(id)}" ${g.done?'checked':''}><span class="tx">${esc(g.t)}</span></label>`).join('')}</div></div>`:'')+
+  $('#v-plan').innerHTML=mindMap()+(G.length?`<div class="panel gate"><h2>بوابة الأحد: ما نكلّم أي مكتب قبل ما تكتمل (${gd} / ${G.length})</h2><p>إذا ناقص شرط ليلة السبت، ينقال في القروب بالاسم والسبب، مو يوم الأحد.</p><div class="gbar"><i style="width:${gd/G.length*100}%"></i></div><div class="gl">${G.map(([id,g])=>`<label class="ck ${g.done?'ok':''}"><input type="checkbox" data-gate="${esc(id)}" ${g.done?'checked':''}><span class="tx">${esc(g.t)}</span></label>`).join('')}</div></div>`:'')+
   `<div class="ptop"><div><b>التسويق</b> <small>فريق التسويق</small></div><div class="pb"><i style="width:${C.length?cd/C.length*100:0}%"></i></div><span class="pn">${cd} / ${C.length} منجزة</span></div>
    <div class="pgrid">${D.map((d,i)=>`<div class="pcol"><div class="ph ${i===3?'go':''}"><b>${d[0]}</b><small>${d[1]}</small></div>${A.filter(([,x])=>+x.d===i).map(item).join('')}</div>`).join('')}</div>`}
 
@@ -552,6 +581,68 @@ $('#dlg2').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.t
 
 /* ---------- render & events ---------- */
 
+/* ---------- launch mind map + waiting list ---------- */
+const SEG={office:'مكتب هندسي',engineer:'مهندس (فرد)',owner:'مالك (فرد)',contractor:'مقاول'};
+const WST=['جديد','تم التواصل','جرّب المنصة','يستخدم بجدية','غير مهتم'];
+const WLINK=()=>BASE()+'/w/';
+function wstats(){const W=Object.values(S.waitlist),n=W.length,c=k=>{const m={};for(const w of W){const v=k(w);if(v)m[v]=(m[v]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const reached=W.filter(w=>+w.st>=1&&+w.st!==4).length+W.filter(w=>+w.st===4).length,serious=W.filter(w=>+w.st===3).length;
+  return {W,n,seg:c(w=>SEG[w.seg]||w.seg),reg:c(w=>w.region),src:c(w=>w.src),dev:c(w=>(w.ctx||{}).device),visits:WV.length,reached,serious,rate:reached?Math.round(serious/reached*100):0,
+    ind:W.filter(w=>w.seg==='engineer'||w.seg==='owner').length}}
+function mindMap(){const L=S.cfg.launch||{},ws=wstats(),dw=+L.dw||0,fb=Object.keys(S.surveys).length,offC=Object.values(S.offices).filter(o=>+o.st>=1).length,offN=Object.keys(S.offices).length;
+  const auto=dw<20?1:ws.n<1?2:ws.serious<1?3:4,ph=+L.ph||auto;
+  const cls=i=>i<ph?'done':i===ph?'cur':'';const st=i=>i<ph?'✓ منجزة':i===ph?'● المرحلة الحالية':'التالية';
+  const cnt=k=>ws.W.filter(w=>w.seg===k).length,top=a=>a.length?`${esc(a[0][0])} (${a[0][1]})`:'-';
+  const conv=ws.visits?Math.round(ws.n/ws.visits*100)+'%':'-';
+  const B=[
+   ['التواصل مع المكاتب','نجمع ٢٠ مخطط على الأقل + فيدباك',['٣٠ مكتب هندسي في الرياض','رسالة + فيديو + ملف تعريفي','استبيان الرأي برابط خاص لكل مكتب','نجمع المخططات ونسمع ملاحظاتهم'],
+     `<span>مكاتب تواصلنا معها</span><b>${offC} / ${offN}</b><span>فيدباك (ردود الاستبيان)</span><b>${fb}</b><span>المخططات المستلمة</span><b><input type="number" min="0" value="${dw}" data-lch="dw" aria-label="عدد المخططات المستلمة"> / 20</b><div class="gbar" style="grid-column:1/-1"><i style="width:${Math.min(100,dw/20*100)}%"></i></div>`],
+   ['قائمة الانتظار','نفرز المسجلين حسب الفئة',['مكاتب هندسية','أفراد: مهندس / مالك','مقاولين','رابط تسجيل عام لكل القنوات'],
+     `<span>إجمالي المسجلين</span><b>${ws.n}</b><span>مكاتب</span><b>${cnt('office')}</b><span>أفراد (مهندس/مالك)</span><b>${cnt('engineer')+cnt('owner')}</b><span>مقاولين</span><b>${cnt('contractor')}</b>`],
+   ['السوشل ميديا وقياس النبض','نقيس اهتمام الناس بالمنصة',['مدى اهتمام الناس بالمنصة','مين الفئة الأكبر المهتمة','من أي مناطق يجي الاهتمام أكثر'],
+     `<span>زيارات صفحة التسجيل</span><b>${ws.visits}</b><span>نسبة التسجيل</span><b>${conv}</b><span>الفئة الأكبر</span><b>${top(ws.seg)}</b><span>المنطقة الأكثر</span><b>${top(ws.reg)}</b>`],
+   ['إعادة الاستهداف','بإيميل أو رسالة حسب الفئة والمنطقة',['نفلتر الداتا حسب الفئة والمنطقة','نرسل رسالة موجهة لكل فئة','نتابع مين جرّب ومين يستخدم بجدية'],
+     `<span>تواصلنا معهم</span><b>${ws.reached}</b><span>يستخدمون بجدية</span><b>${ws.serious}</b><span>نسبة الاستخدام الجدي</span><b style="color:${ws.rate>=80?'var(--green)':'var(--coral)'}">${ws.rate}% / 80%</b><div class="gbar" style="grid-column:1/-1"><i style="width:${Math.min(100,ws.rate/80*100)}%;background:${ws.rate>=80?'var(--green)':'var(--blue)'}"></i></div>`]];
+  return `<div class="mm"><h2>خريطة الإطلاق</h2><p class="note">من التواصل مع المكاتب إلى إعادة الاستهداف. الأرقام تتحدث لحالها من المكاتب والاستبيان وقائمة الانتظار.</p>
+   <div class="mmphase"><span>المرحلة الحالية:</span><select data-lch="ph" aria-label="المرحلة الحالية"><option value="">تلقائي (${auto})</option>${B.map((b,i)=>`<option value="${i+1}"${+L.ph===i+1?' selected':''}>${i+1}. ${esc(b[0])}</option>`).join('')}</select><button class="btn sm ghost" data-go="wait">افتح قائمة الانتظار</button></div>
+   <div class="mmc"><div class="core">إطلاق eazyBIM<small>الهدف: استخدام جدي فوق ٨٠٪</small></div></div>
+   <div class="mmb">${B.map((b,i)=>`<div class="br ${cls(i+1)}"><div class="bh"><span class="bn">${i<ph-1?'✓':i+1}</span><div><b>${esc(b[0])}</b><div class="bs">${st(i+1)} · ${esc(b[1])}</div></div></div><ul>${b[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="mt">${b[3]}</div></div>`).join('')}</div></div>`}
+let wF={seg:'',reg:'',st:''};
+function vWait(){const ws=wstats();const dist=(t,e)=>{const tot=e.reduce((a,x)=>a+x[1],0);return `<div class="panel dist"><h3>${t}</h3>${e.slice(0,10).map(([k,v])=>`<div class="r"><span>${esc(k)}</span><div class="mbar"><i style="width:${v/tot*100}%"></i></div><span>${v}</span></div>`).join('')||'<p class="empty">ما فيه تسجيلات للحين</p>'}</div>`};
+  const regs=[...new Set(ws.W.map(w=>w.region).filter(Boolean))];
+  const L=Object.entries(S.waitlist).filter(([,w])=>(!wF.seg||(wF.seg==='ind'?(w.seg==='engineer'||w.seg==='owner'):w.seg===wF.seg))&&(!wF.reg||w.region===wF.reg)&&(wF.st===''||+w.st===+wF.st)).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  const SRC=[['tiktok','تيك توك'],['instagram','إنستقرام'],['x','إكس'],['snapchat','سناب'],['linkedin','لينكدإن'],['whatsapp','واتساب'],['youtube','يوتيوب']];
+  $('#v-wait').innerHTML=`<div class="linkbox" style="margin-bottom:16px"><div style="flex:1 1 260px"><b>رابط التسجيل في قائمة الانتظار</b><div class="note">حطوه في البايو والمنشورات. كل قناة لها رابط خاص عشان نعرف مصدر الاهتمام:</div><div class="wsrc">${SRC.map(([k,l])=>`<button class="btn sm ghost" data-wsrc="${k}">🔗 ${l}</button>`).join('')}</div></div><code>${esc(WLINK())}</code><button class="btn sm ghost" data-wsrc="">نسخ</button><a class="btn sm ghost" href="${esc(WLINK())}" target="_blank" rel="noopener">معاينة</a></div>
+  <div class="grid3" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="kp"><span>المسجلين</span><div class="big">${ws.n}</div><span>أفراد ${ws.ind} · مكاتب ${ws.W.filter(w=>w.seg==='office').length} · مقاولين ${ws.W.filter(w=>w.seg==='contractor').length}</span></div>
+    <div class="kp"><span>زيارات صفحة التسجيل</span><div class="big">${ws.visits}</div><span>نسبة التسجيل ${ws.visits?Math.round(ws.n/ws.visits*100):0}%</span></div>
+    <div class="kp"><span>الفئة الأكبر</span><div class="big" style="font-size:20px">${ws.seg[0]?esc(ws.seg[0][0]):'-'}</div><span>${ws.seg[0]?ws.seg[0][1]+' مسجل':''}</span></div>
+    <div class="kp"><span>المنطقة الأكثر اهتمامًا</span><div class="big" style="font-size:20px">${ws.reg[0]?esc(ws.reg[0][0]):'-'}</div><span>${ws.reg[0]?ws.reg[0][1]+' مسجل':''}</span></div>
+    <div class="kp"><span>الاستخدام الجدي (الهدف ٨٠٪)</span><div class="big" style="color:${ws.rate>=80?'var(--green)':'inherit'}">${ws.rate}%</div><span>${ws.serious} من ${ws.reached} تواصلنا معهم</span></div></div>
+  <div class="grid3" style="margin-bottom:16px">${dist('الفئة',ws.seg)}${dist('المنطقة',ws.reg)}${dist('مصدر التسجيل',ws.src)}</div>
+  <div class="panel"><div class="mtop" style="margin-bottom:10px"><h3 style="margin:0;flex:1">المسجلين (${L.length})</h3>
+    <select data-wf="seg" aria-label="الفئة"><option value="">كل الفئات</option><option value="ind"${wF.seg==='ind'?' selected':''}>أفراد (مهندس/مالك)</option>${Object.entries(SEG).map(([k,l])=>`<option value="${k}"${wF.seg===k?' selected':''}>${l}</option>`).join('')}</select>
+    <select data-wf="reg" aria-label="المنطقة"><option value="">كل المناطق</option>${regs.map(r=>`<option${wF.reg===r?' selected':''}>${esc(r)}</option>`).join('')}</select>
+    <select data-wf="st" aria-label="الحالة"><option value="">كل الحالات</option>${WST.map((l,i)=>`<option value="${i}"${wF.st!==''&&+wF.st===i?' selected':''}>${l}</option>`).join('')}</select>
+    <button class="btn sm ghost" data-wcp="phone">📋 نسخ الجوالات</button><button class="btn sm ghost" data-wcp="email">📋 نسخ الإيميلات</button></div>
+    <div style="overflow-x:auto"><table class="wtbl"><thead><tr><th>التاريخ</th><th>الاسم</th><th>الفئة</th><th>المنطقة</th><th>التواصل</th><th>المصدر</th><th>الحالة</th><th></th></tr></thead><tbody>
+    ${L.map(([id,w])=>{const e=esc(id),wn=waNum(w.phone);return `<tr><td>${esc(fmtD(w.date))}</td><td><b>${esc(w.name)}</b>${w.org?`<div class="sm2">${esc(w.org)}</div>`:''}</td><td>${esc(SEG[w.seg]||w.seg)}</td><td>${esc(w.region||'')}${w.city?`<div class="sm2">${esc(w.city)}</div>`:''}</td>
+      <td><div class="acts">${wn?`<a class="btn sm ghost" href="https://wa.me/${esc(wn)}" target="_blank" rel="noopener" title="${esc(w.phone)}">💬</a>`:''}${w.email?`<a class="btn sm ghost" href="mailto:${esc(w.email)}" title="${esc(w.email)}">✉️</a>`:''}</div><div class="sm2" style="direction:ltr;text-align:end">${esc(w.phone||w.email||'')}</div></td>
+      <td>${esc(w.src||'')}<div class="sm2">${esc((w.ctx||{}).device||'')}</div></td>
+      <td><select class="ost s${Math.min(2,+w.st||0)}" data-wst="${e}" aria-label="الحالة">${WST.map((l,i)=>`<option value="${i}"${(+w.st||0)===i?' selected':''}>${l}</option>`).join('')}</select></td>
+      <td><button class="ed" data-wdel="${e}" aria-label="حذف">🗑</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">ما فيه مسجلين بهالفلتر. انشر رابط التسجيل وتبدأ الأرقام تطلع هنا.</td></tr>'}
+    </tbody></table></div></div>`;
+  const wc=$('#wCnt');if(wc){wc.textContent=ws.n;wc.hidden=!ws.n}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wsrc],[data-wcp],[data-wdel]');if(!t)return;const d=t.dataset;
+  const cp=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast(ok)}catch(err){prompt('انسخ:',txt)}};
+  if(d.wsrc!==undefined)cp(WLINK()+(d.wsrc?'?utm_source='+d.wsrc:''),'انتسخ الرابط ✓');
+  else if(d.wcp){const sel=[...document.querySelectorAll('[data-wst]')].map(x=>S.waitlist[x.dataset.wst]).filter(Boolean),v=[...new Set(sel.map(w=>String(w[d.wcp]||'').trim()).filter(Boolean))];if(!v.length){toast('ما فيه بيانات بهالفلتر');return}cp(v.join('\n'),'انتسخ '+v.length+(d.wcp==='phone'?' جوال':' إيميل')+' ✓')}
+  else if(d.wdel){if(t.dataset.sure)del('waitlist',d.wdel);else{t.dataset.sure=1;t.textContent='متأكد؟'}}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.wf){wF[d.wf]=t.value;vWait()}
+  else if(d.wst)save('waitlist',d.wst,Object.assign({},S.waitlist[d.wst],{st:+t.value}));
+  else if(d.lch)save('cfg','launch',Object.assign({},S.cfg.launch,{[d.lch]:d.lch==='dw'?Math.max(0,+t.value||0):(t.value?+t.value:0),at:Date.now()}))});
+
 /* ---------- messages ---------- */
 const DEF_MSGS={waDef:'wa_ar',list:[
  {id:'em_ar',t:'إيميل المكاتب (عربي)',ch:'em',lang:'ar',sub:'هام جداً للمكاتب الهندسية 📌 قيمة لعميلك وربح لك',body:'هلا م. [الاسم]،\n\nهام جداً للمكاتب الهندسية والمقاولين 👇\n\nمع eazyBIM تصمّم المشروع، ويطلع لك جدول الكميات والتسعير بأسهل طريقة 📐📊\n\nقيمة حقيقية تقدّمها لعميلك، وربح إضافي لك لما تقدّمها كخدمة باسم مكتبك 💰\n\n🎁 جرّبها مجاناً ٣٠ يوماً: https://eazybim.com\n📝 رأيك يهمنا (دقيقتين): {link}\n\nتحياتنا،\nفريق eazyBIM'},
@@ -602,7 +693,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mf],[data-
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.mb)updMsg(d.mb,{body:t.value});else if(d.ms)updMsg(d.ms,{sub:t.value});else if(d.mt)updMsg(d.mt,{t:t.value.trim()||'رسالة'})});
 
-function render(){head();({today:vToday,tasks:vTasks,plan:vPlan,strategy:vStrategy,msgs:vMsgs,offices:vOffices,survey:vSurvey})[view]()}
+function render(){head();({today:vToday,tasks:vTasks,plan:vPlan,strategy:vStrategy,wait:vWait,msgs:vMsgs,offices:vOffices,survey:vSurvey})[view]()}
 function go(v){view=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='v-'+v);render()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('#fCat').innerHTML+=CATS.map(c=>`<option>${c}</option>`).join('');

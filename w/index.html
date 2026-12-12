@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قائمة انتظار eazyBIM</title>
+<meta name="description" content="صمّم مشروعك وطلّع جدول الكميات والتسعير بأسهل طريقة. سجّل في قائمة الانتظار وكن من أوائل المستخدمين.">
+<meta property="og:title" content="eazyBIM · سجّل في قائمة الانتظار">
+<meta property="og:description" content="من التصميم إلى جدول الكميات والتسعير، بمكان واحد. كن من أوائل المستخدمين.">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f3a;--blue:#2f6bff;--coral:#ff5a4e;--ink:#0b1f3a;--mut:#5b6b80;--line:#e2e6ec;--card:#f6f7f9;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:17px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);background:var(--navy);min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.top{color:#fff;padding:22px max(5vw,18px) 0;max-width:680px;margin:0 auto}
+.logo{font-weight:700;font-size:22px;direction:ltr;text-align:right}.logo span{color:#7fa6ff}
+.hero{margin:22px 0 6px}
+.hero h1{font-size:clamp(28px,6.4vw,40px);line-height:1.25;margin:0 0 10px;text-wrap:balance}
+.hero p{color:#c4d0e3;margin:0;font-size:17px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;font-size:14px}
+.flow span{background:#ffffff14;border:1px solid #ffffff24;border-radius:20px;padding:4px 12px;color:#e3eaf6}
+main{padding:20px max(4vw,14px) 34px;display:flex;justify-content:center}
+.card{background:#fff;border-radius:22px;width:100%;max-width:680px;padding:clamp(22px,5vw,34px);box-shadow:0 24px 60px #00000040}
+h2{font-size:20px;margin:0 0 12px}
+.q{margin:0 0 22px}
+.lbl{display:block;font-weight:500;margin:0 0 8px}
+.lbl small{color:var(--mut);font-weight:400}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.seg{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:#fff;text-align:start;font-weight:500;transition:border-color .2s,background .2s}
+.seg:hover{border-color:#b8cbff;background:#f7f9ff}
+.seg .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--card);flex:none}
+.seg small{display:block;font-weight:400;color:var(--mut);font-size:13px;line-height:1.4}
+.seg[aria-pressed=true]{border-color:var(--blue);background:#eef3ff}.seg[aria-pressed=true] .ic{background:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;background:#fff;min-height:52px}
+input:focus,select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #2f6bff22}
+input[type=tel],input[type=email]{direction:ltr;text-align:right}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--mut);cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--blue)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--blue);color:#fff;border:0;border-radius:14px;min-height:56px;padding:0 26px;font-weight:700;font-size:18px;cursor:pointer;width:100%;margin-top:18px}
+.btn:hover{background:#2459e0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:#c4291d;font-size:15px;margin-top:10px;min-height:1.2em}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:56px;line-height:1}
+.done h2{font-size:26px;margin:12px 0 8px}
+.done p{color:var(--mut)}
+.share{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.share a,.share button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.spin{width:22px;height:22px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.foot{color:#8fa0bb;font-size:13px;text-align:center;max-width:680px;margin:0 auto;padding:0 18px 28px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">eazy<span>BIM</span></div>
+  <div class="hero">
+    <h1>صمّم، طلّع الكميات، وسعّر. كلها بمكان واحد</h1>
+    <p>سجّل في قائمة الانتظار، وكن من أوائل اللي يجرّبون eazyBIM مجانًا.</p>
+    <div class="flow"><span>📐 التصميم</span><span>📊 جدول الكميات</span><span>💰 التسعير</span></div>
+  </div>
+</div>
+<main><div class="card">
+  <form id="f" novalidate>
+    <div class="q"><span class="lbl" id="segL">أنت مين؟</span>
+      <div class="segs" role="group" aria-labelledby="segL">
+        <button type="button" class="seg" data-v="office" aria-pressed="false"><span class="ic">🏢</span><span>مكتب هندسي<small>استشارات وتصميم</small></span></button>
+        <button type="button" class="seg" data-v="engineer" aria-pressed="false"><span class="ic">👷</span><span>مهندس<small>تشتغل بشكل فردي</small></span></button>
+        <button type="button" class="seg" data-v="owner" aria-pressed="false"><span class="ic">🏠</span><span>مالك مشروع<small>تبني بيتك أو مشروعك</small></span></button>
+        <button type="button" class="seg" data-v="contractor" aria-pressed="false"><span class="ic">🏗️</span><span>مقاول<small>تنفيذ وتسعير</small></span></button>
+      </div>
+    </div>
+    <div class="q two">
+      <label><span class="lbl">الاسم</span><input type="text" id="name" autocomplete="name" required></label>
+      <label id="orgW" hidden><span class="lbl">اسم المكتب أو الشركة</span><input type="text" id="org" autocomplete="organization"></label>
+    </div>
+    <div class="q two">
+      <label><span class="lbl">المنطقة</span><select id="region" required><option value="">اختر المنطقة</option></select></label>
+      <label><span class="lbl">المدينة <small>(اختياري)</small></span><input type="text" id="city" autocomplete="address-level2"></label>
+    </div>
+    <div class="q two">
+      <label><span class="lbl">الجوال</span><input type="tel" id="phone" autocomplete="tel" placeholder="05xxxxxxxx"></label>
+      <label><span class="lbl">الإيميل</span><input type="email" id="email" autocomplete="email" placeholder="name@example.com"></label>
+    </div>
+    <label class="ck"><input type="checkbox" id="ok"> <span>أوافق إن فريق eazyBIM يتواصل معي بخصوص المنصة. نستخدم بياناتك لهالغرض بس.</span></label>
+    <button class="btn" id="send" type="submit">سجّلني في قائمة الانتظار</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <div class="done" id="done" hidden>
+    <div class="big">🎉</div>
+    <h2>تم تسجيلك!</h2>
+    <p id="doneTxt">بنتواصل معك أول ما يجهز مكانك. شارك الرابط مع زملائك.</p>
+    <div class="share"><a id="shWa" target="_blank" rel="noopener">شارك بالواتساب</a><button type="button" id="shCp">انسخ الرابط</button></div>
+  </div>
+</div></main>
+<p class="foot">بياناتك محفوظة عند فريق eazyBIM وما نشاركها مع أي جهة. نسجل معها بيانات تقنية بسيطة (نوع الجهاز والمنطقة التقريبية ومصدر الزيارة) عشان نفهم مين مهتم بالمنصة.</p>
+<script src="../config.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),GAS=window.EZ_API||'',Q=new URLSearchParams(location.search);
+const REG=['الرياض','مكة المكرمة','المدينة المنورة','القصيم','المنطقة الشرقية','عسير','تبوك','حائل','الحدود الشمالية','جازان','نجران','الباحة','الجوف','خارج السعودية'];
+$('#region').innerHTML+=REG.map(r=>`<option>${r}</option>`).join('');
+const MAP=[[/riyadh/i,0],[/makk|mecca|jedd|taif/i,1],[/madin|medina/i,2],[/qass?im|buray/i,3],[/eastern|sharq|damm|khobar|ahsa|jubail/i,4],[/asir|abha|mushait/i,5],[/tabuk/i,6],[/ha.?il/i,7],[/northern|arar/i,8],[/ji?zan/i,9],[/najran/i,10],[/baha/i,11],[/jawf|sakak/i,12]];
+let sid;try{sid=sessionStorage.getItem('ezW')}catch(e){}if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');try{sessionStorage.setItem('ezW',sid)}catch(e){}}
+const u=navigator.userAgent,ctx={os:/iPhone|iPad/.test(u)?'iOS':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'macOS':'أخرى',
+  browser:/Instagram/i.test(u)?'إنستقرام':/FBAN|FBAV/i.test(u)?'فيسبوك':/Snapchat/i.test(u)?'سناب':/TikTok|musical_ly|BytedanceWebview/i.test(u)?'تيك توك':/LinkedIn/i.test(u)?'لينكدإن':/WhatsApp/i.test(u)?'واتساب':/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'أخرى',
+  device:/iPad|Tablet/.test(u)?'تابلت':/Mobi|iPhone|Android/.test(u)?'جوال':'كمبيوتر',lang:navigator.language||'',ref:document.referrer||''};
+const src=(Q.get('utm_source')||Q.get('src')||'').slice(0,40)||(ctx.browser.match(/إنستقرام|فيسبوك|سناب|تيك توك|لينكدإن|واتساب/)||[''])[0]||(()=>{try{return document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):''}catch(e){return''}})()||'مباشر';
+ctx.utm=[Q.get('utm_source'),Q.get('utm_medium'),Q.get('utm_campaign')].filter(Boolean).join(' / ');
+let NET={ip:'',geo:{}};
+const net=fetch('https://get.geojs.io/v1/ip/geo.json').then(r=>r.json()).then(j=>{if(j&&j.ip){NET={ip:j.ip,geo:{country:j.country_code||'',city:j.city||'',region:j.region||'',isp:j.organization_name||''}};
+  if(!$('#region').value){if(j.country_code&&j.country_code!=='SA')$('#region').value='خارج السعودية';else{const m=MAP.find(([re])=>re.test((j.region||'')+' '+(j.city||'')));if(m)$('#region').value=REG[m[1]]}}
+  if(!$('#city').value&&j.city&&j.country_code==='SA')$('#city').value=j.city}}).catch(()=>{});
+const post=b=>GAS?fetch(GAS,{method:'POST',body:JSON.stringify(Object.assign({sid,ip:NET.ip,geo:NET.geo,ua:u,ctx,src},b)),keepalive:true}).then(r=>r.json()):Promise.reject('no api');
+Promise.race([net,new Promise(r=>setTimeout(r,2500))]).then(()=>{let seen=false;try{seen=sessionStorage.getItem('ezWv')==='1';sessionStorage.setItem('ezWv','1')}catch(e){}if(!seen)post({p:'event',type:'wvisit',val:src}).catch(()=>{})});
+let seg='';
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{seg=b.dataset.v;document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));$('#orgW').hidden=!(seg==='office'||seg==='contractor')});
+const link=location.origin+location.pathname;
+$('#shWa').href='https://wa.me/?text='+encodeURIComponent('جرّب eazyBIM: صمّم وطلّع الكميات والتسعير بمكان واحد. سجّل في قائمة الانتظار: '+link+'?src=share');
+$('#shCp').onclick=async()=>{try{await navigator.clipboard.writeText(link+'?src=share');$('#shCp').textContent='انتسخ ✓'}catch(e){prompt('انسخ الرابط:',link)}};
+try{if(localStorage.getItem('ezWdone')==='1'){$('#f').hidden=true;$('#done').hidden=false;$('#doneTxt').textContent='أنت مسجل عندنا من قبل، شكرًا لك. شارك الرابط مع زملائك.'}}catch(e){}
+$('#f').onsubmit=async e=>{e.preventDefault();const E=$('#err');E.textContent='';
+  const name=$('#name').value.trim(),phone=$('#phone').value.trim(),email=$('#email').value.trim(),region=$('#region').value;
+  if(!seg){E.textContent='اختر أنت مين: مكتب، مهندس، مالك، أو مقاول';return}
+  if(name.length<2){E.textContent='اكتب اسمك';$('#name').focus();return}
+  if(!region){E.textContent='اختر منطقتك';$('#region').focus();return}
+  const pd=phone.replace(/[^\d]/g,'');if(!pd&&!email){E.textContent='اكتب جوالك أو إيميلك عشان نتواصل معك';$('#phone').focus();return}
+  if(pd&&pd.length<9){E.textContent='رقم الجوال ناقص';$('#phone').focus();return}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){E.textContent='الإيميل مو صحيح';$('#email').focus();return}
+  if(!$('#ok').checked){E.textContent='لازم توافق إننا نتواصل معك';return}
+  const b=$('#send');b.disabled=true;b.innerHTML='<span class="spin" aria-label="جاري التسجيل"></span>';
+  try{const j=await post({p:'join',name,org:$('#org').value.trim(),seg,region,city:$('#city').value.trim(),phone,email});if(j.status!==200)throw j;
+    try{localStorage.setItem('ezWdone','1')}catch(x){}$('#f').hidden=true;$('#done').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+  catch(x){b.disabled=false;b.textContent='سجّلني في قائمة الانتظار';E.textContent='ما قدرنا نسجلك الحين. تأكد من الإنترنت وجرّب مرة ثانية.'}};
+})();
+</script>
+</body>
+</html>
