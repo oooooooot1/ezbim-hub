@@ -113,6 +113,10 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* messages */
 .mtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .mtop select{min-width:240px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,340px));gap:14px;margin-bottom:18px}
+.pc{background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pc img{width:100%;border-radius:10px;display:block;border:1px solid rgba(0,0,0,.06)}
+.pc .ma{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 .mc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .mc .mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -554,6 +558,10 @@ const DEF_MSGS={waDef:'wa_ar',list:[
  {id:'em_en',t:'Office email (English)',ch:'em',lang:'en',sub:'Important for engineering firms 📌 Value for your client, profit for you',body:'Hi Eng. [Name],\n\nImportant for engineering offices and contractors 👇\n\nWith eazyBIM, design your project and get the BOQ and pricing the easy way 📐📊\n\nReal value for your client, and extra profit for you when you offer it as a service under your own brand 💰\n\n🎁 Free 30-day trial: https://eazybim.com\n📝 Quick 2-min survey: {link}\n\nBest regards,\nThe eazyBIM team'},
  {id:'wa_ar',t:'واتساب المكاتب (عربي)',ch:'wa',lang:'ar',sub:'',body:'هلا م. [الاسم] 👋\nمع eazyBIM تصمّم المشروع، ويطلع لك جدول الكميات والتسعير بأسهل طريقة 📐📊\nقيمة حقيقية تقدّمها لعميلك، وربح إضافي لك لما تبيعها باسم مكتبك 💰\n🎁 جرّبها مجاناً ٣٠ يوماً: https://eazybim.com\n📝 رأيك يهمنا: {link}'},
  {id:'wa_en',t:'Office WhatsApp (English)',ch:'wa',lang:'en',sub:'',body:'Hi Eng. [Name] 👋 With eazyBIM, design your project and get the BOQ and pricing the easy way 📐📊 Real value for your client, extra profit for you when you offer it under your brand 💰\n🎁 Free 30-day trial: https://eazybim.com\n📝 {link}'}]};
+const POSTERS=[{l:'عربي',png:'assets/poster-ar.png',jpg:'assets/poster-ar.jpg'},{l:'English',png:'assets/poster-en.png',jpg:'assets/poster-en.jpg'}];
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pcp],[data-plink]');if(!t)return;const d=t.dataset;
+  if(d.plink){const u=new URL(d.plink,location.href).href;try{await navigator.clipboard.writeText(u);toast('انتسخ رابط الصورة ✓')}catch(err){prompt('انسخ:',u)}return}
+  try{if(!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(d.pcp).then(r=>r.blob())})]);toast('انتسخت الصورة ✓ الصقها في الإيميل')}catch(err){toast('المتصفح ما يدعم نسخ الصور، استخدم زر التحميل');window.open(d.pcp,'_blank','noopener')}});
 const MSGS=()=>S.cfg.msgs&&Array.isArray(S.cfg.msgs.list)?S.cfg.msgs:DEF_MSGS;
 let mOff='',mF='all';
 function saveMsgs(m){save('cfg','msgs',Object.assign({},m,{at:Date.now()}))}
@@ -568,6 +576,8 @@ function vMsgs(force){const ae=document.activeElement;if(!force&&ae&&ae.matches&
     <div class="chs">${[['all','الكل'],['wa','واتساب'],['em','إيميل']].map(([k,l])=>`<button class="${mF===k?'on':''}" data-mf="${k}">${l}</button>`).join('')}</div>
     <span class="sp" style="flex:1"></span><button class="btn sm" data-madd>+ رسالة جديدة</button></div>
   <p class="note" style="margin:-4px 0 14px">اكتب <b>{link}</b> مكان رابط الاستبيان. لما تختار مكتب، النسخ يحط رابطه الخاص بداله عشان يرتبط الرد بالمكتب. التعديل ينحفظ تلقائيًا أول ما تطلع من الخانة.${o?` · <b>${esc(o.n)}</b>: ${wn?'واتساب ✓':'ما له واتساب'} · ${em?'إيميل ✓':'ما له إيميل'}`:''}</p>
+  ${mF==='wa'?'':`<h3 style="margin:0 0 10px">🖼️ بوستر الإيميل</h3><div class="pgrid">${POSTERS.map(p=>`<div class="pc"><div class="mh"><span class="pill">بوستر</span><span class="pill m">${p.l}</span></div><a href="${p.png}" target="_blank" rel="noopener"><img src="${p.jpg}" alt="${p.l}" loading="lazy"></a>
+    <div class="ma"><button class="btn sm" data-pcp="${p.png}">📋 نسخ الصورة</button><button class="btn sm ghost" data-plink="${p.jpg}">🔗 نسخ رابط الصورة</button><a class="btn sm ghost" href="${p.png}" download>⬇ تحميل</a></div></div>`).join('')}</div><p class="note" style="margin:-6px 0 16px">«نسخ الصورة» وبعدها الصق (Ctrl+V) داخل الإيميل مباشرة. ولو برنامج الإيميل ما يقبل اللصق، حمّلها وأرفقها.</p>`}
   <div class="mgrid">${list.map(x=>{const e=esc(x.id),isWa=x.ch==='wa',def=m.waDef===x.id;return `<div class="mc ${x.lang==='en'?'en':''}">
     <div class="mh"><span class="pill ${isWa?'g':''}">${isWa?'واتساب':'إيميل'}</span><span class="pill m">${x.lang==='en'?'English':'عربي'}</span>${def?'<span class="pill a" title="هذي الرسالة تنرسل من زر 📝 أرسل في تبويب المكاتب">⭐ رسالة زر أرسل</span>':''}<input value="${esc(x.t)}" data-mt="${e}" aria-label="اسم الرسالة"></div>
     ${isWa?'':`<input class="sub" value="${esc(x.sub)}" data-ms="${e}" placeholder="عنوان الإيميل" aria-label="عنوان الإيميل">`}
