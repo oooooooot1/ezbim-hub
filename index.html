@@ -356,8 +356,10 @@ $('#out').onclick=()=>{TOKEN='';try{localStorage.removeItem('ezTok')}catch(e){}s
 
 /* ---------- derived survey state ---------- */
 const BASE=()=>((S.cfg.main||{}).baseUrl||(location.origin+location.pathname.replace(/\/[^/]*$/,''))).replace(/\/+$/,'');
-const linkFor=o=>BASE()+'/s/'+(o&&o.tok?'?o='+o.tok:'');
-const GEN=()=>BASE()+'/s/';
+const SURV_DEF='https://eazybim.com/marketing/survey';
+const SURV=()=>((S.cfg.main||{}).surveyUrl||SURV_DEF).replace(/\/+$/,'');
+const linkFor=o=>SURV()+(o&&o.tok?'?o='+o.tok:'');
+const GEN=()=>SURV();
 function sessions(){const M={};
   for(const e of EV){if(!e.sid)continue;const s=M[e.sid]||(M[e.sid]={sid:e.sid,off:e.off,first:e.ts,last:e.ts,ev:[],steps:new Set()});
     s.ev.push(e);if(e.off)s.off=e.off;s.first=Math.min(s.first,e.ts);s.last=Math.max(s.last,e.ts);
@@ -567,9 +569,10 @@ async function exportCsv(){if(DEMO){toast('التصدير يشتغل على ال
 function setDlg(){const c=S.cfg.main||{};
   open('الإعدادات',`<label>تاريخ الإطلاق<input type="date" name="launch" value="${esc(c.launch)}"></label>
   <label>رابط المنصة (يطلع للمكتب بعد ما يرسل الاستبيان)<input type="url" name="platformUrl" value="${esc(c.platformUrl)}" placeholder="https://..."></label>
-  <label>الدومين اللي تنبني عليه روابط الاستبيان<input type="url" name="baseUrl" value="${esc(c.baseUrl)}" placeholder="${esc(location.origin)}"></label>
+  <label>رابط صفحة الاستبيان (رابط كل مكتب = هذا الرابط + ?o=رمز المكتب)<input type="url" name="surveyUrl" value="${esc(c.surveyUrl)}" placeholder="${esc(SURV_DEF)}"></label>
+  <label>الدومين اللي تنبني عليه رابط قائمة الانتظار<input type="url" name="baseUrl" value="${esc(c.baseUrl)}" placeholder="${esc(location.origin)}"></label>
   <label>رسالة الواتساب ({link} مكان الرابط)<textarea name="waMsg" rows="4">${esc(c.waMsg||'السلام عليكم، معكم فريق eazyBIM. نقدّر لكم دقيقة تعبّون فيها هالاستبيان القصير عن المنصة: {link}')}</textarea></label>`,
-  f=>save('cfg','main',{launch:f.launch,platformUrl:/^https:\/\//.test(f.platformUrl)?f.platformUrl:'',baseUrl:/^https?:\/\//.test(f.baseUrl)?f.baseUrl:'',waMsg:f.waMsg.includes('{link}')?f.waMsg:f.waMsg+' {link}'}))}
+  f=>save('cfg','main',{launch:f.launch,platformUrl:/^https:\/\//.test(f.platformUrl)?f.platformUrl:'',baseUrl:/^https?:\/\//.test(f.baseUrl)?f.baseUrl:'',surveyUrl:/^https:\/\//.test(f.surveyUrl)?f.surveyUrl:'',waMsg:f.waMsg.includes('{link}')?f.waMsg:f.waMsg+' {link}'}))}
 
 /* ---------- dialog ---------- */
 const dlg=$('#dlg'),frm=$('#frm');let onSave=null,onDel=null;
